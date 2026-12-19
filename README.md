@@ -1,8 +1,12 @@
 # agent_harness
 
+[![CI](https://github.com/abhishekbarot/agent_harness/actions/workflows/ci.yml/badge.svg)](https://github.com/abhishekbarot/agent_harness/actions/workflows/ci.yml) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
 An agent is a model in a loop with tools. **The harness is everything around that loop** — and that surrounding code is where almost all of the engineering actually lives.
 
 This is a small, readable, production-leaning harness built directly on the Claude Messages API. It exists to make the moving parts explicit: not a framework to depend on, but a reference implementation you can read end to end in an afternoon.
+
+> Built with Claude Code as a pair programmer; the design, review and direction are mine.
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
