@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Nirmaan site prototype</title>
-<meta name="claude:search" content="A clickable website prototype for a free, practical 16-week AI engineering course. Visitors find a bug in an agent run, browse the curriculum as a railway route, open a sample week, read project briefs, try the mentor seat form and see a sample student record. Yellow station-board look with black lettering and blue. Also: course landing page, syllabus, bootcamp site mock-up.">
+<meta name="claude:search" content="A clickable website prototype for a free, practical 16-week AI engineering course. Visitors find a bug in an agent run, browse the curriculum as a railway route, open a sample week, read project briefs, follow an optional Claude badge and exam-practice track, try the mentor seat form and see a sample student record. Yellow station-board look with black lettering and blue. Also: course landing page, syllabus, bootcamp site mock-up.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap">
 <style>
@@ -75,7 +75,7 @@ footer{background:var(--black);color:#fff;padding:32px max(5vw,16px)}footer a{co
 </head>
 <body>
 <header><div class="in"><a class="logo" href="#home" lang="hi">निर्माण&nbsp;<span lang="en">Nirmaan</span></a>
-<nav aria-label="Main"><a href="#course">Course</a><a href="#week-8">Sample week</a><a href="#projects">Projects</a><a href="#record">Student record</a><a href="#seat">Mentor seat</a></nav></div></header>
+<nav aria-label="Main"><a href="#course">Course</a><a href="#week-8">Sample week</a><a href="#projects">Projects</a><a href="#claude-track">Claude track</a><a href="#record">Student record</a><a href="#seat">Mentor seat</a></nav></div></header>
 <div class="note"><div class="in">Design prototype. The name is a placeholder, sample content is marked, and the form sends nothing.</div></div>
 
 <main id="home">
@@ -102,7 +102,7 @@ footer{background:var(--black);color:#fff;padding:32px max(5vw,16px)}footer a{co
 </main>
 
 <main id="course" hidden>
-<section class="band board"><div class="in"><h1>Sixteen weeks, from first Python test to a tool people use</h1><p class="lead">Square stations are where a project is due. Open any week to see what you will learn, build and fix.</p></div></section>
+<section class="band board"><div class="in"><h1>Sixteen weeks, from first Python test to a tool people use</h1><p class="lead">Square stations are where a project is due. Open any week to see what you will learn, build and fix. Weeks 17 to 19 are an optional Claude track.</p></div></section>
 <section class="band"><div class="in"><div class="chips" id="chips" role="group" aria-label="Filter by phase"></div><ol class="route" id="route"></ol>
 <h2 style="margin-top:36px">Electives after week 16</h2><p>Fine-tuning and small open models. Voice agents in Indian languages. Images and documents. AI system design. Open-source contribution.</p></div></section>
 </main>
@@ -119,6 +119,16 @@ footer{background:var(--black);color:#fff;padding:32px max(5vw,16px)}footer a{co
 <main id="projects" hidden>
 <section class="band board"><div class="in"><h1>Five projects, each with a mark you can measure</h1><p class="lead">You know what passing means before you start. The marks below are provisional until the pilot.</p></div></section>
 <section class="band"><div class="in" id="projs"></div></section>
+</main>
+
+<main id="claude-track" hidden>
+<section class="band board"><div class="in"><h1>Earn Anthropic’s free badges and get ready for its exam</h1><p class="lead">Pair our coding exercises with Anthropic’s own short courses. The badges are open to anyone with a free Claude account.</p><p class="small">We are not affiliated with or endorsed by Anthropic.</p></div></section>
+<section class="band"><div class="in two top"><div><h2>Badges: start today</h2><p>Nine free courses, about 15.5 hours in total. Pass each course’s quizzes on Claude Academy and the badge is yours. It doesn’t expire.</p><a class="btn on-page" href="https://academy.claude.com/courses">Open Claude Academy</a></div>
+<div><h2>Exam: check if you can register</h2><p>Claude certification is a separate paid exam. Today it is open only to people at organisations in the Claude Partner Network, so most students can’t register yet.</p><p>If you join a partner company, you will already have prepared.</p><a href="https://www.pearsonvue.com/us/en/anthropic.html">Read the current rules at Pearson VUE</a></div></div></section>
+<section class="band soft"><div class="in two top"><div><h2>What the exam covers</h2><p>Architect Foundations has 60 questions in 120 minutes. Here is where we teach each part.</p><div id="domains"></div></div>
+<div><h2>Try a question</h2><p>We wrote this one ourselves, in the style of the exam.</p><p><b>A shop’s agent must never refund more than ₹10,000 without a manager’s approval. Where should that rule live?</b></p><div class="quiz" id="exam"></div><output id="examout" aria-live="polite"></output></div></div></section>
+<section class="band"><div class="in"><h2>Which course goes with which week</h2><div id="pairs"></div></div></section>
+<section class="band blue"><div class="in"><h2>Short on time?</h2><p class="lead">Take weeks 1, 3 and 7 to 11, then 17 to 19. That is 10 weeks, or about 80 hours.</p><a class="btn" href="#course">See the weeks</a></div></section>
 </main>
 
 <main id="record" hidden>
@@ -154,7 +164,7 @@ const LOG=[["You",'"Delete the old folder logs/2024-archive"',"Nothing wrong her
 $("lines").innerHTML=LOG.map((l,i)=>`<button type="button" data-i="${i}"><b>${l[0]}</b><span>${l[1]}</span></button>`).join("");
 $("lines").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("lines").querySelectorAll("button").forEach(x=>x.className="");b.className=b.dataset.i==4?"yes":"no";$("verdict").textContent=LOG[b.dataset.i][2]};
 // Curriculum: [title, phase, learn, build, break, project due, built already]
-const PH=["Foundations","Retrieval","Agents","Production","Capstone"];
+const PH=["Foundations","Retrieval","Agents","Production","Capstone","Claude track"];
 const W=[["Setup and diagnostic",0,"Your tools, and an honest check of your Python","A working setup and a first passing test",""],
 ["Python for AI engineering",0,"Types, dataclasses, JSON, HTTP, async, pytest and git","A tested command-line tool","A script that swallows its own errors"],
 ["How language models work",0,"Tokens, embeddings, attention, sampling and context windows","A small tokenizer and next-token sampler","Why Hindi text costs more tokens than expected"],
@@ -171,7 +181,10 @@ const W=[["Setup and diagnostic",0,"Your tools, and an honest check of your Pyth
 ["Operating",3,"Tracing, caching, rate limits, latency and budgets","A dashboard of cost, speed and failures","A bill that grew tenfold overnight"],
 ["Security and privacy",3,"Prompt injection, data leaks and India's DPDP Act","An attack suite for your own agent","A web page that gives your agent orders","Attack and defend"],
 ["Capstone build",4,"Portfolio and system design interviews","A tool used by five real people",""],
-["Capstone review",4,"Explaining your decisions to an engineer","A live demo and an oral review","","Capstone"]];
+["Capstone review",4,"Explaining your decisions to an engineer","A live demo and an oral review","","Capstone"],
+["Claude Code for teams",5,"CLAUDE.md, rules, commands, skills, plan mode and use in CI","A repository set up for a team, with automated pull request review","A teammate whose Claude ignores the project rules"],
+["Agent SDK, MCP and several agents",5,"Hooks, subagents, sessions and MCP configuration","A research agent that delegates and reports partial failures","A coordinator that splits the topic too narrowly"],
+["Reliability and exam practice",5,"Retries, batches, escalation, source tracking and human review","An extraction pipeline, then two mock exams","A 97% average that hides one failing document type"]];
 let ph=-1;
 const draw=()=>{$("chips").innerHTML=["All weeks",...PH].map((p,i)=>`<button type="button" data-p="${i-1}" aria-pressed="${ph===i-1}">${p}</button>`).join("");
 $("route").innerHTML=W.map((w,i)=>ph<0||w[1]===ph?`<li class="${w[5]?"stop":""}"><details ${i===8||ph>=0?"open":""}><summary>Week ${i}: ${w[0]}${w[5]?` <span class="tag">Project due</span>`:""}${w[6]?` <span class="tag">Exercises ready</span>`:""}</summary><dl><dt>Learn</dt><dd>${w[2]}</dd><dt>Build</dt><dd>${w[3]}</dd>${w[4]?`<dt>Break lab</dt><dd>${w[4]}</dd>`:""}${w[5]?`<dt>Project due</dt><dd><a href="#projects">${w[5]}</a></dd>`:""}</dl>${i===8?`<a href="#week-8">Open this week</a>`:""}</details></li>`:"").join("")};
@@ -193,6 +206,13 @@ $("projs").innerHTML=P.map(p=>`<article class="proj"><div><h2>${p[0]}</h2><p>${p
 const M=a=>a.map(m=>`<div class="meter"><b>${m[0]}</b><span>${m[1]}</span><i style="--w:${m[2]}%"></i></div>`).join("");
 $("done").innerHTML=M([["Exercises","60 of 60",100],["Break labs","14 of 14",100],["Projects","5 of 5",100]]);
 $("scores").innerHTML=M([["Expense reader","94% of fields correct",94],["Scheme guide","88% right page in top 5",88],["Repository helper","7 of 10 bugs fixed",70],["Attack and defend","12 of 12 attacks blocked",100]]);
+// Claude track
+$("domains").innerHTML=M([["Agents and orchestration","27%, weeks 8 to 10 and 18",27],["Claude Code","20%, week 17",20],["Prompts and structured output","20%, weeks 3, 11 and 19",20],["Tools and MCP","18%, weeks 7, 10 and 18",18],["Context and reliability","15%, weeks 10 and 19",15]]);
+const X=[["In the system prompt, in capital letters","Not enough. A model usually follows instructions, but \"usually\" is not good enough for money."],["In code that checks every refund before it runs","Correct. A check in code can’t be talked out of the rule, and it can send large refunds to a manager."],["In examples that show the agent asking first","Helpful for judgement, but it still can’t guarantee the rule."],["In a second agent that reviews refunds each night","Too late. The money has already gone."]];
+$("exam").innerHTML=X.map((q,i)=>`<button type="button" data-i="${i}">${q[0]}</button>`).join("");
+$("exam").onclick=e=>{const b=e.target.closest("button");if(b)$("examout").textContent=X[b.dataset.i][1]};
+const A="https://academy.claude.com/courses/";
+$("pairs").innerHTML=[[2,"AI capabilities and limitations","ai-capabilities-and-limitations","3.5 hours"],[3,"Claude Platform 101","claude-platform-101","1.5 hours"],[7,"Tool use with the Messages API","tool-use-with-the-messages-api","1.5 hours"],[10,"Introduction to Model Context Protocol","introduction-to-model-context-protocol","1 hour"],[10,"Give Claude the right context","give-claude-the-right-context","2 hours"],[11,"Introduction to evals","introduction-to-evals","1 hour"],[17,"Claude Code 101","claude-code-101","1.5 hours"],[17,"Claude Code in action","claude-code-in-action","1 hour"],[18,"Build an MCP server","build-an-mcp-server","2.5 hours"]].map(c=>`<div class="meter"><a href="${A+c[2]}">${c[1]}</a><span>Week ${c[0]}, ${c[3]}</span></div>`).join("");
 $("form").onsubmit=e=>{e.preventDefault();$("sent").textContent="This is a prototype, so nothing was sent. On the real site you would now see your place in the process and the date of the draw."};
 // Pages
 const pages=[...document.querySelectorAll("main")];
