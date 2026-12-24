@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lehar City mission one</title>
+<meta name="claude:search" content="A playable browser game mission set in a fictional port city at sunset. The player walks and rides a scooter through a top-down city, repairs delivery robots by completing short lines of code, investigates a wiped archive and takes a four-question test. Teaches complete beginners how AI agents work. Also: learn to code game, open world mystery, educational adventure.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Mukta:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#082f3a;--panel:#0b3c49;--line:#2b6472;--sand:#fff1d6;--mute:#b9d0d0;--gold:#ffc145;--coral:#ff7a59;--ok:#7be0a4}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--deep);color:var(--sand);font:18px/1.5 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:23px}p{margin:8px 0}
+button{font:600 17px Mukta,sans-serif;cursor:pointer;min-height:46px;padding:8px 18px;border-radius:8px;border:2px solid var(--gold);background:var(--gold);color:#1d1606}
+button.alt{background:transparent;color:var(--sand);border-color:#6fa0a8}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#hud{position:fixed;inset:0 0 auto 0;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;pointer-events:none}
+#hud>*{pointer-events:auto}
+.chip{background:#082f3af2;border-radius:8px;padding:6px 12px;font-weight:600;line-height:1.3}
+#goal{flex:1 1 260px;max-width:560px}#goal small{display:block;color:var(--gold);font-size:14px}
+#stats{display:flex;gap:14px;margin-left:auto}#stats b{color:var(--gold)}
+#risk i{display:inline-block;width:11px;height:15px;margin-left:3px;border-radius:2px 2px 6px 6px;background:#33616c}#risk i.on{background:var(--coral)}
+#tools{position:fixed;right:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#tools button{background:#082f3af2;color:var(--sand);border-color:#6fa0a8;font-size:16px}
+#tools #skip{border-color:var(--gold)}
+.sheet{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));max-height:calc(100% - 100px);overflow:auto;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 12px 40px #0008}
+#dlg{display:grid;grid-template-columns:84px 1fr;gap:4px 16px}
+#dlg svg{width:84px;height:84px;border-radius:12px;grid-row:span 2}#who{color:var(--gold);font-weight:800}#say{font-size:19px;min-height:58px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}#dlg .row{grid-column:1/-1;justify-content:flex-end;margin-top:6px}
+.code{background:#06232b;border-radius:10px;padding:6px 14px;margin:12px 0}
+.code div{padding:7px 0;border-bottom:1px solid #17434e}.code div:last-child{border:0}
+.code code{display:block;font:600 16px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.code span{color:var(--mute);font-size:15.5px;line-height:1.35;display:block}
+.code mark{background:var(--gold);color:#1d1606;border-radius:4px;padding:1px 8px}
+.code button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:6px 0;min-height:44px}
+input,textarea{font:17px Mukta,sans-serif;width:100%;min-height:46px;padding:8px 12px;border-radius:8px;border:2px solid #6fa0a8;background:#06232b;color:var(--sand)}
+#typed{font-family:ui-monospace,Menlo,monospace}
+.msg{border-left:0;background:#06232b;border-radius:8px;padding:10px 14px;margin-top:12px}.good{color:var(--ok)}.bad{color:#ffb09c}
+#term{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(620px,calc(100% - 24px));background:#041d24f5;border-radius:12px;padding:12px 16px;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:120px}
+#term p{margin:2px 0}
+#title{position:fixed;inset:0;display:grid;place-content:center;justify-items:start;gap:14px;padding:24px max(6vw,18px);background:linear-gradient(90deg,#082f3af5,#082f3ab0 60%,#082f3a30);overflow:auto}
+#title h1{font-size:clamp(46px,10vw,104px);color:var(--gold);text-shadow:4px 5px 0 #c8442a}
+#title p{max-width:54ch;margin:0;font-size:20px}#title .small{font-size:16px;color:var(--mute)}
+dl{margin:10px 0}dt{font-weight:800;color:var(--gold)}dd{margin:0 0 10px}
+.opts{display:grid;gap:8px;margin-top:12px}.opts button{text-align:left;background:#06232b;color:var(--sand);border-color:#6fa0a8}
+.opts .yes{border-color:var(--ok);background:#0f4a36}.opts .no{border-color:var(--coral);background:#54251c}
+fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:600}.five{display:flex;gap:6px;margin-top:4px}.five button{flex:1;max-width:62px;padding:4px;background:#06232b;color:var(--sand);border-color:#6fa0a8}.five [aria-pressed=true]{background:var(--gold);color:#1d1606;border-color:var(--gold)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}.res b{display:block;font:400 32px/1.1 Bungee,sans-serif;color:var(--gold)}
+#flash{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;padding:20px}
+#flash h2{font-size:clamp(32px,7vw,68px);color:var(--gold);text-shadow:3px 4px 0 #c8442a;background:#082f3ae0;padding:18px 28px;border-radius:14px}
+@media(max-width:560px){#hud.away{display:none}.sheet{max-height:calc(100% - 28px)}body{font-size:17px}#dlg{grid-template-columns:56px 1fr;gap:2px 12px}#dlg svg{width:56px;height:56px}#say{font-size:17px}.sheet{padding:14px}.chip{padding:5px 9px;font-size:15px}#stats{gap:8px;margin:0}#tools button{font-size:15px;padding:6px 12px}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Map of Lehar City. Use the Go there button if you prefer not to walk."></canvas>
+<div id="hud" hidden><div class="chip" id="goal" aria-live="polite"><small>Your goal</small><span id="goaltx"></span></div>
+<div id="stats"><div class="chip">Tokens <b id="tok"></b></div><div class="chip" id="risk" role="img">Risk </div></div></div>
+<div id="tools" hidden><button id="skip" hidden>Go there</button><button id="words">Words I know</button><button id="snd" aria-pressed="true">Sound on</button></div>
+<div id="term" hidden aria-live="polite"></div>
+<section class="sheet" id="dlg" hidden><svg viewBox="0 0 84 84" id="face" aria-hidden="true"></svg><div id="who"></div><p id="say" aria-live="polite"></p><div class="row"><button id="next">Next</button></div></section>
+<section class="sheet" id="work" hidden></section>
+<section class="sheet" id="book" hidden></section>
+<div id="flash" hidden><h2></h2></div>
+<section id="title"><h1>Lehar City</h1><h2>Mission one: the night the records vanished</h2>
+<p>You step off the ferry with almost no money and no experience. In this city, AI robots do the work. Tonight one of them will do something terrible, and everyone will blame you.</p>
+<p>You don't need to know any code. It takes about 10 to 15 minutes.</p>
+<div class="row"><button id="start">Get off the ferry</button><button id="resume" class="alt" hidden>Continue where I stopped</button></div>
+<p class="small">Move with the arrow keys or WASD, or hold your finger or mouse where you want to go. The robots run on a small simulator, not a live AI model.</p></section>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$("cv"),g=cv.getContext("2d"),W=1800,H=1300,wait=ms=>new Promise(r=>setTimeout(r,ms));
+const KEY="lehar-m1";
+const fresh=()=>({stage:0,tok:500,risk:0,words:[],log:[],tries:{},skips:0,looked:0,t0:Date.now(),spent:0,score:null,fb:{fun:0,clear:0,more:0,tx:""}});
+let S=fresh();
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+/* ---------- the city ---------- */
+const HR=[[280,370],[700,790]],VR=[[380,470],[980,1070],[1540,1630]];
+const B=[[40,50,150,180,"#d9694b"],[210,60,135,170,"#e9b04c"],[510,40,200,190,"#b8456b","CINEMA"],[750,60,190,170,"#4d9aa0"],[1110,40,180,190,"#7d6bb0","RADIO"],[1320,50,180,180,"#e08b5a"],[1660,60,110,170,"#d9694b"],
+[40,420,140,220,"#5aa58c"],[210,410,130,230,"#c9567a"],[520,420,190,220,"#efe0bd","RECORDS"],[745,410,190,100,"#e9b04c"],[745,550,190,95,"#d9694b"],[1110,420,185,220,"#55808f","DEPOT 7"],[1330,420,170,220,"#e9b04c"],[1660,430,110,200,"#4d9aa0"],
+[40,830,290,130,"#e08b5a","HOTEL"],[520,830,175,120,"#3f8f96","WORKSHOP"],[745,830,190,120,"#c9567a"],[1110,830,190,120,"#e9b04c"],[1340,830,160,120,"#5aa58c"],[1660,830,110,120,"#b8456b"]];
+const STALL=[640,1012,90,30];
+const LAMPS=[];for(let x=90;x<W;x+=210){LAMPS.push([x,268],[x+90,802],[x+40,1006])}
+const PALMS=[];for(let x=40;x<W;x+=130)if(Math.abs(x-1290)>70&&Math.abs(x-690)>60)PALMS.push([x,1072]);
+const solid=(x,y)=>{if(x<14||x>W-14||y<14)return true;if(y>1082&&!(x>1252&&x<1328&&y<1245))return true;
+ return B.some(b=>x>b[0]-9&&x<b[0]+b[2]+9&&y>b[1]-6&&y<b[1]+b[3]+9)||(x>STALL[0]-9&&x<STALL[0]+STALL[2]+9&&y>STALL[1]-6&&y<STALL[1]+STALL[3]+9)};
+const mk=(w,h,s,f)=>{const c=document.createElement("canvas");c.width=w*s;c.height=h*s;const x=c.getContext("2d");x.scale(s,s);f(x);return c};
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const shade=(hex,k)=>"#"+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)*k))).toString(16).padStart(2,"0")).join("");
+let CITY,DARK;
+const paint=()=>{seed=7;CITY=mk(W,H,1.5,c=>{
+ const R=(f,x,y,w,h,r)=>{c.fillStyle=f;c.beginPath();r?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);c.fill()};
+ R("#d8b98c",0,0,W,1000);
+ for(let i=0;i<900;i++){c.fillStyle=i%2?"#cfae80":"#e0c398";c.fillRect(rnd()*W,rnd()*1000,3,2)}
+ HR.forEach(r=>{R("#efdcb6",0,r[0]-16,W,r[1]-r[0]+32);R("#4a5560",0,r[0],W,r[1]-r[0])});
+ VR.forEach(r=>{R("#efdcb6",r[0]-16,0,r[1]-r[0]+32,1000);});HR.forEach(r=>R("#4a5560",0,r[0],W,r[1]-r[0]));VR.forEach(r=>R("#4a5560",r[0],0,r[1]-r[0],1000));
+ c.strokeStyle="#ffdf8f";c.lineWidth=4;c.setLineDash([26,22]);HR.forEach(r=>{c.beginPath();c.moveTo(0,(r[0]+r[1])/2);c.lineTo(W,(r[0]+r[1])/2);c.stroke()});VR.forEach(r=>{c.beginPath();c.moveTo((r[0]+r[1])/2,0);c.lineTo((r[0]+r[1])/2,1000);c.stroke()});c.setLineDash([]);
+ HR.forEach(h=>VR.forEach(v=>{R("#4a5560",v[0]-2,h[0]-2,v[1]-v[0]+4,h[1]-h[0]+4);for(let i=0;i<6;i++){R("#f3ead6",v[0]+6+i*15,h[0]-15,9,13);R("#f3ead6",v[0]+6+i*15,h[1]+2,9,13)}}));
+ R("#f1cf9a",0,1000,W,90);c.strokeStyle="#ddb67c";c.lineWidth=2;for(let x=0;x<W;x+=44){c.beginPath();c.moveTo(x,1000);c.lineTo(x,1090);c.stroke()}
+ const s=c.createLinearGradient(0,1090,0,H);s.addColorStop(0,"#2fa3a3");s.addColorStop(1,"#12616f");c.fillStyle=s;c.fillRect(0,1090,W,H-1090);R("#a9773f",0,1086,W,8);
+ c.strokeStyle="#bff0e6";c.lineWidth=2;for(let i=0;i<120;i++){const x=rnd()*W,y=1110+rnd()*180;c.globalAlpha=.5;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+12,y-5,x+24,y);c.stroke()}c.globalAlpha=1;
+ R("#0c4b57",1246,1094,96,164);R("#a9773f",1242,1086,96,166);c.strokeStyle="#875a2a";for(let y=1096;y<1250;y+=13){c.beginPath();c.moveTo(1242,y);c.lineTo(1338,y);c.stroke()}
+ R("#0b3c49",1352,1160,190,70,[34,60,60,34]);R("#fff1d6",1358,1154,180,62,[32,56,56,32]);R("#ff7a59",1388,1166,104,36,8);R("#fff1d6",1398,1174,84,8);c.fillStyle="#0b3c49";c.font="800 13px Mukta,sans-serif";c.fillText("LEHAR FERRY",1402,1197);
+ B.forEach(b=>{const[x,y,w,h,k,n]=b,f=Math.min(58,h*.42);c.fillStyle="#0003";c.beginPath();c.moveTo(x+w,y+16);c.lineTo(x+w+26,y+34);c.lineTo(x+w+26,y+h+12);c.lineTo(x+14,y+h+12);c.lineTo(x,y+h);c.fill();
+  R(shade(k,.68),x,y+h-f,w,f);R(k,x,y,w,h-f,3);R(shade(k,1.16),x+7,y+7,w-14,h-f-14,3);R(shade(k,.86),x+7,y+7,w-14,5);
+  for(let i=0;i<3;i++){const ax=x+18+rnd()*(w-60),ay=y+20+rnd()*Math.max(4,h-f-52);R("#0002",ax+4,ay+5,24,16);R("#e9eee8",ax,ay,24,16,2);R("#8fa3a5",ax+5,ay+4,14,8)}
+  for(let wx=x+12;wx<x+w-18;wx+=26){R("#ffe7a3",wx,y+h-f+(n?30:12),13,14,2)}R(shade(k,.4),x+w/2-10,y+h-22,20,22,2);
+  if(n){c.font="16px Bungee,Impact,sans-serif";const tw=c.measureText(n).width;R("#082f3a",x+w/2-tw/2-9,y+h-f+2,tw+18,24,4);c.fillStyle="#ffc145";c.fillText(n,x+w/2-tw/2,y+h-f+20)}});
+ c.strokeStyle="#f3ead6";c.lineWidth=5;c.beginPath();c.moveTo(1180,130);c.lineTo(1200,46);c.lineTo(1220,130);c.moveTo(1187,100);c.lineTo(1213,100);c.stroke();c.fillStyle="#ff4b3a";c.beginPath();c.arc(1200,44,6,0,7);c.fill();
+ const[sx,sy,sw]=STALL;R("#0002",sx+6,sy+8,sw,34);R("#8a4b2a",sx,sy+12,sw,20);for(let i=0;i<9;i++)R(i%2?"#fff1d6":"#ff7a59",sx-4+i*11,sy-16,11,28,[0,0,5,5]);R("#c9d6d6",sx+14,sy+14,14,11,3);R("#ffc145",sx+38,sy+16,8,9);R("#ffc145",sx+50,sy+16,8,9);
+ LAMPS.forEach(([x,y])=>{R("#26343a",x-2,y-26,4,28);c.fillStyle="#ffe7a3";c.beginPath();c.arc(x,y-28,6,0,7);c.fill()});
+ PALMS.forEach(([x,y])=>{c.fillStyle="#0002";c.beginPath();c.ellipse(x+12,y+6,24,9,0,0,7);c.fill();c.strokeStyle="#8a5a34";c.lineWidth=6;c.beginPath();c.moveTo(x,y+4);c.quadraticCurveTo(x+4,y-18,x-2,y-36);c.stroke();for(let i=0;i<7;i++){const a=i*.9;c.strokeStyle=i%2?"#2f8a5b":"#1f6d49";c.lineWidth=7;c.lineCap="round";c.beginPath();c.moveTo(x-2,y-36);c.quadraticCurveTo(x+Math.cos(a)*18,y-44+Math.sin(a)*10,x+Math.cos(a)*30,y-32+Math.sin(a)*20);c.stroke()}c.lineCap="butt"});
+});
+DARK=mk(W,H,.5,c=>{c.fillStyle="#061a35cc";c.fillRect(0,0,W,H);c.globalCompositeOperation="destination-out";const L=(x,y,r,a)=>{const q=c.createRadialGradient(x,y,4,x,y,r);q.addColorStop(0,`rgba(0,0,0,${a})`);q.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=q;c.fillRect(x-r,y-r,2*r,2*r)};
+ LAMPS.forEach(l=>L(l[0],l[1],120,.8));B.forEach(b=>L(b[0]+b[2]/2,b[1]+b[3]+4,b[5]?140:80,b[5]?.9:.5));L(690,1040,190,1);L(1290,1150,150,.7);
+ c.globalCompositeOperation="source-over";LAMPS.forEach(l=>{const q=c.createRadialGradient(l[0],l[1]-20,2,l[0],l[1]-10,70);q.addColorStop(0,"#ffc14566");q.addColorStop(1,"#ffc14500");c.fillStyle=q;c.fillRect(l[0]-80,l[1]-90,160,160)})})};
+/* Walking directions: distance to the goal for each 25px cell, so the arrow follows streets */
+const CS=25,GW=W/CS,GH=H/CS,FREE=[];for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=(i+.5)*CS,y=(j+.5)*CS;FREE.push(!solid(x,y)&&!solid(x-9,y)&&!solid(x+9,y)&&!solid(x,y-9)&&!solid(x,y+9))}
+let field=null,fieldAt=0;
+const cell=(x,y)=>{let b=-1,d=1e9;const ci=x/CS|0,cj=y/CS|0;for(let j=cj-2;j<=cj+2;j++)for(let i=ci-2;i<=ci+2;i++){if(i<0||j<0||i>=GW||j>=GH||!FREE[j*GW+i])continue;const q=Math.hypot((i+.5)*CS-x,(j+.5)*CS-y);if(q<d){d=q;b=j*GW+i}}return b};
+const NB=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1]];
+const mapTo=(x,y)=>{const f=new Int16Array(GW*GH).fill(-1),c=cell(x,y),q=[c];if(c<0)return f;f[c]=0;for(let h=0;h<q.length;h++){const k=q[h],i=k%GW,j=k/GW|0;for(const[a,b]of NB){const m=i+a,n=j+b,z=n*GW+m;if(m>=0&&n>=0&&m<GW&&n<GH&&FREE[z]&&f[z]<0){f[z]=f[k]+1;q.push(z)}}}return f};
+const clear=(x,y,u,v)=>{const n=Math.ceil(Math.hypot(u-x,v-y)/8);const l=Math.hypot(u-x,v-y)||1,ox=-(v-y)/l*13,oy=(u-x)/l*13;for(let i=0;i<=n;i++)for(const e of[-1,0,1])if(solid(x+(u-x)*i/n+ox*e,y+(v-y)*i/n+oy*e))return false;return true};
+const heading=()=>{if(!target)return null;const now=performance.now();if(!field||now-fieldAt>(chase?300:1e9)){field=mapTo(target.x,target.y);fieldAt=now}
+ let aim=target;if(!clear(P.x,P.y,target.x,target.y)){let k=cell(P.x,P.y);for(let n=0;n<16&&k>=0;n++){const i=k%GW,j=k/GW|0;let z=-1;for(const[a,b]of NB){const m=(j+b)*GW+i+a;if(i+a>=0&&i+a<GW&&j+b>=0&&j+b<GH&&field[m]>=0&&field[m]<field[k]){z=m;break}}if(z<0)break;const pt={x:(z%GW+.5)*CS,y:((z/GW|0)+.5)*CS};if(n>0&&!clear(P.x,P.y,pt.x,pt.y))break;aim=pt;k=z}}
+ return Math.atan2(aim.y-P.y,aim.x-P.x)};
+/* ---------- actors ---------- */
+const P={x:1290,y:1190,a:0,w:0,ride:false},bot={x:770,y:1050,on:true,c:"#7be0a4",face:"ok"},scoot={x:650,y:690,on:false};
+const NPC=[{x:690,y:1003,c:"#c9567a",h:"#2a1a16"},{x:570,y:968,c:"#ffc145",h:"#e8e2d5"},{x:575,y:668,c:"#b6a06a",h:"#2a1a16",cop:1}];
+let target=null,cam=null,night=0,chase=null,play=false,clues=[],keys={},hold=null,shut=0;
+const person=(x,y,c,h,w,cop)=>{const s=Math.sin(w)*3;g.fillStyle="#0004";g.beginPath();g.ellipse(x+4,y+4,11,5,0,0,7);g.fill();g.fillStyle="#20303a";g.fillRect(x-6,y-6+s*.6,5,9);g.fillRect(x+1,y-6-s*.6,5,9);g.fillStyle=c;g.beginPath();g.roundRect(x-9,y-22,18,18,6);g.fill();g.fillStyle="#0002";g.fillRect(x+3,y-22,6,18);g.fillStyle="#a86b45";g.beginPath();g.arc(x,y-28,7.5,0,7);g.fill();g.fillStyle=h;g.beginPath();g.arc(x,y-30,7.8,Math.PI,0);g.fill();if(cop)g.fillRect(x-10,y-32,20,3)};
+const drawBot=(b,t)=>{const y=b.y-Math.abs(Math.sin(t/160))*2;g.fillStyle="#0004";g.beginPath();g.ellipse(b.x+4,b.y+4,15,6,0,0,7);g.fill();g.fillStyle="#24323a";g.beginPath();g.arc(b.x-9,b.y,5,0,7);g.arc(b.x+9,b.y,5,0,7);g.fill();g.fillStyle=b.face=="bad"?"#ff7a59":b.c;g.beginPath();g.roundRect(b.x-15,y-28,30,26,7);g.fill();g.fillStyle="#0002";g.fillRect(b.x+7,y-26,7,22);g.fillStyle="#082f3a";g.beginPath();g.roundRect(b.x-10,y-23,20,11,4);g.fill();g.fillStyle="#fff1d6";g.fillRect(b.x-6,y-20,4,5);g.fillRect(b.x+3,y-20,4,5);g.strokeStyle="#24323a";g.lineWidth=2;g.beginPath();g.moveTo(b.x,y-28);g.lineTo(b.x,y-37);g.stroke();g.fillStyle="#ffc145";g.beginPath();g.arc(b.x,y-38,3,0,7);g.fill()};
+const drawScoot=(x,y,d)=>{g.save();g.translate(x,y);if(d<0)g.scale(-1,1);g.fillStyle="#0004";g.beginPath();g.ellipse(2,5,24,6,0,0,7);g.fill();g.fillStyle="#1c262b";g.beginPath();g.arc(-15,0,7,0,7);g.arc(16,0,7,0,7);g.fill();g.fillStyle="#ff5a3c";g.beginPath();g.moveTo(-24,-8);g.quadraticCurveTo(-14,-18,-3,-13);g.lineTo(4,-4);g.lineTo(11,-4);g.lineTo(13,-20);g.lineTo(18,-20);g.lineTo(19,-3);g.lineTo(-22,-2);g.fill();g.fillStyle="#24323a";g.fillRect(-20,-17,17,4);g.fillRect(9,-24,9,3);g.restore()};
+let vw,vh,sc,dpr;const size=()=>{dpr=Math.min(devicePixelRatio||1,1.5);vw=innerWidth;vh=innerHeight;cv.width=vw*dpr;cv.height=vh*dpr;sc=Math.max(.95,Math.min(1.7,Math.max(vw/1050,vh/760)))};addEventListener("resize",size);size();
+let view={x:1100,y:900},last=0;
+const busy=()=>!play||!$("dlg").hidden||!$("work").hidden||!$("book").hidden||!$("term").hidden;
+const tick=t=>{const dt=Math.min(.04,(t-last)/1000||0);last=t;
+ if(!busy()){let dx=(keys.r?1:0)-(keys.l?1:0),dy=(keys.d?1:0)-(keys.u?1:0);
+  if(hold){const wx=view.x+hold.x/sc,wy=view.y+hold.y/sc;dx=wx-P.x;dy=wy-P.y;if(Math.hypot(dx,dy)<12)dx=dy=0}
+  const m=Math.hypot(dx,dy);if(m){const v=(P.ride?370:205)*dt;dx=dx/m*v;dy=dy/m*v;const px=P.x,py=P.y;if(!solid(P.x+dx,P.y))P.x+=dx;if(!solid(P.x,P.y+dy))P.y+=dy;
+   if(Math.hypot(P.x-px,P.y-py)<v*.2)for(const e of[1,-1]){const hx=Math.abs(dx)>=Math.abs(dy);if(hx?!solid(P.x+Math.sign(dx)*4,P.y+22*e)&&!solid(P.x,P.y+v*e):!solid(P.x+22*e,P.y+Math.sign(dy)*4)&&!solid(P.x+v*e,P.y)){hx?P.y+=v*e:P.x+=v*e;break}}if(Math.abs(dx)>.2)P.a=Math.sign(dx);P.w+=dt*13}
+  if(chase){const q=chase.pts[chase.i],ex=q[0]-bot.x,ey=q[1]-bot.y,d=Math.hypot(ex,ey),v=215*dt;if(d<v){bot.x=q[0];bot.y=q[1];chase.i=(chase.i+1)%chase.pts.length}else{bot.x+=ex/d*v;bot.y+=ey/d*v}
+   chase.t+=dt;if(chase.t>1){chase.t=0;if(S.tok>60){S.tok-=2;hud()}}target.x=bot.x;target.y=bot.y}
+  if(target&&Math.hypot(P.x-target.x,P.y-target.y)<(chase?46:36))arrive()}
+ const f=cam||(play?P:{x:1000+Math.sin(t/9000)*380,y:850});const tx=Math.max(0,Math.min(W-vw/sc,f.x-vw/sc/2)),ty=Math.max(0,Math.min(H-vh/sc+(vh<vw?0:0),f.y-vh/sc*(cam||!busy()?.5:.36)));
+ const k=Math.min(1,dt*6);view.x+=(tx-view.x)*k;view.y+=(ty-view.y)*k;
+ g.setTransform(dpr*sc,0,0,dpr*sc,-view.x*sc*dpr,-view.y*sc*dpr);g.fillStyle="#12616f";g.fillRect(view.x,view.y,vw/sc,vh/sc);
+ if(CITY)g.drawImage(CITY,0,0,W,H);
+ if(shut){g.fillStyle="#6d7f86";g.fillRect(588,606,54,40);g.strokeStyle="#4b5b62";g.lineWidth=2;for(let y=610;y<646;y+=6){g.beginPath();g.moveTo(588,y);g.lineTo(642,y);g.stroke()}}
+ if(target&&!chase){const r=17+Math.sin(t/250)*4;g.strokeStyle="#ffc145";g.lineWidth=4;g.beginPath();g.ellipse(target.x,target.y,r+6,(r+6)*.55,0,0,7);g.stroke();g.fillStyle="#ffc14544";g.fill();const by=target.y-52+Math.sin(t/250)*5;g.fillStyle="#ffc145";g.beginPath();g.moveTo(target.x-9,by);g.lineTo(target.x+9,by);g.lineTo(target.x,by+13);g.fill()}
+ NPC.forEach((n,i)=>{if(i<2||S.risk||S.stage>4)person(n.x,n.y,n.c,n.h,0,n.cop)});
+ if(scoot.on&&!P.ride)drawScoot(scoot.x,scoot.y,1);
+ if(night&&DARK){g.globalAlpha=night;g.drawImage(DARK,0,0,W,H);g.globalAlpha=1}
+ if(bot.on)drawBot(bot,t);
+ if(P.ride)drawScoot(P.x,P.y+4,P.a);if(play)person(P.x,P.y-(P.ride?9:0),"#fff1d6","#1f1511",P.ride?0:P.w);
+ if(target&&play&&!busy()){const d=Math.hypot(target.x-P.x,target.y-P.y);if(d>90){const a=heading();g.save();g.translate(P.x+Math.cos(a)*54,P.y-12+Math.sin(a)*54);g.rotate(a);g.fillStyle="#ffc145";g.strokeStyle="#082f3a";g.lineWidth=3;g.beginPath();g.moveTo(15,0);g.lineTo(-8,-10);g.lineTo(-3,0);g.lineTo(-8,10);g.closePath();g.stroke();g.fill();g.restore()}}
+ requestAnimationFrame(tick)};
+const K={ArrowUp:"u",KeyW:"u",ArrowDown:"d",KeyS:"d",ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r"};
+addEventListener("keydown",e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||!K[e.code])return;keys[K[e.code]]=1;if(!busy())e.preventDefault()});addEventListener("keyup",e=>{if(K[e.code])keys[K[e.code]]=0});addEventListener("blur",()=>{keys={};hold=null});
+cv.onpointerdown=e=>{hold={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(hold)hold={x:e.clientX,y:e.clientY}};cv.onpointerup=cv.onpointercancel=()=>hold=null;
+/* ---------- sound ---------- */
+let ac,snd=true;const beep=(fs,d=.09,ty="triangle")=>{if(!snd||!ac)return;fs.forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*d;o.type=ty;o.frequency.value=f;v.gain.setValueAtTime(.07,t);v.gain.exponentialRampToValueAtTime(.001,t+d*1.7);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d*1.8)})};
+const GOOD=[523,659,784,1047],BAD=[220,175];
+$("snd").onclick=()=>{snd=!snd;$("snd").textContent=snd?"Sound on":"Sound off";$("snd").setAttribute("aria-pressed",snd)};
+/* ---------- panels ---------- */
+const hud=()=>{$("tok").textContent=S.tok;$("risk").innerHTML="Risk "+[1,2,3,4,5].map(i=>`<i class="${i<=S.risk?"on":""}"></i>`).join("");$("risk").setAttribute("aria-label",`Risk ${S.risk} of 5`)};
+const FACES={Meera:["#c9567a","#2a1a16"],Iqbal:["#ffc145","#e8e2d5"],"Inspector Rao":["#b6a06a","#2a1a16"],You:["#fff1d6","#1f1511"],Dabba:0,"Radio Lehar":0};
+const face=w=>{const f=FACES[w];$("face").innerHTML=f?`<rect width="84" height="84" fill="#ff9d6b"/><circle cx="64" cy="22" r="13" fill="#ffc145"/><path d="M10 84q4-26 32-26t32 26z" fill="${f[0]}"/><rect x="35" y="48" width="14" height="16" fill="#8f5836"/><circle cx="42" cy="38" r="18" fill="#a86b45"/><path d="M23 38q-2-22 19-22t19 22q-6-11-19-11t-19 11z" fill="${f[1]}"/><circle cx="35" cy="39" r="2.4"/><circle cx="49" cy="39" r="2.4"/><path d="M36 47q6 4 12 0" stroke="#5a2f1a" stroke-width="2" fill="none"/>${w[0]=="I"&&w!="Iqbal"?'<path d="M20 24h44v6H20zM26 14h32v11H26z" fill="#5c5030"/>':""}`:w=="Dabba"?`<rect width="84" height="84" fill="#1b6470"/><path d="M42 20v-8" stroke="#ffc145" stroke-width="4"/><circle cx="42" cy="11" r="5" fill="#ffc145"/><rect x="16" y="22" width="52" height="46" rx="11" fill="${bot.face=="bad"?"#ff7a59":"#7be0a4"}"/><rect x="24" y="32" width="36" height="19" rx="6" fill="#082f3a"/><rect x="31" y="37" width="7" height="9" fill="#fff1d6"/><rect x="46" y="37" width="7" height="9" fill="#fff1d6"/>`:`<rect width="84" height="84" fill="#082f3a"/><path d="M28 72l14-46 14 46M34 54h16" stroke="#fff1d6" stroke-width="4" fill="none"/><circle cx="42" cy="22" r="5" fill="#ff7a59"/><path d="M26 12q-9 10 0 20M58 12q9 10 0 20" stroke="#ffc145" stroke-width="3" fill="none"/>`};
+const say=async(who,...ls)=>{for(const l of ls){face(who);$("who").textContent=who;$("say").textContent=l;$("dlg").hidden=false;tools();beep([who=="Dabba"?880:who=="You"?440:520],.05,"square");$("next").focus({preventScroll:true});await new Promise(r=>$("next").onclick=r)}$("dlg").hidden=true;tools()};
+const flash=async(tx,ms=1700)=>{$("flash").firstChild.textContent=tx;$("flash").hidden=false;await wait(ms);$("flash").hidden=true};
+const tools=()=>{const quiet=["dlg","work","book","term"].some(i=>!$(i).hidden);$("tools").hidden=!play||quiet;$("hud").classList.toggle("away",!$("work").hidden||!$("book").hidden);$("skip").hidden=!target};
+const goal=t=>{$("goaltx").textContent=t;$("goal").hidden=!t};
+let arrive=()=>{};
+const goTo=(x,y,t)=>new Promise(r=>{goal(t);target={x,y};field=null;arrive=()=>{target=null;field=null;arrive=()=>{};beep([660,880]);keys={};hold=null;tools();r()};tools()});
+$("skip").onclick=()=>{if(!target)return;S.skips++;P.x=target.x;P.y=target.y;arrive()};
+const WORDS={"AI model":"A program that has read a huge amount of text and predicts what should come next. It can suggest what to do, but it can't do anything by itself.",Agent:"A model plus a program. The model picks the next step, the program does it, and they repeat until the job is done.",Tool:"An action the program can do for the model, such as moving, delivering or deleting.",Loop:"Code that repeats. In Python, while means \"keep doing this as long as something is true\".","stop_reason":"The label on every reply that says why the model stopped talking. Always read it first.","tool_use":"A stop_reason. It means: I need you to do an action for me.","end_turn":"A stop_reason. It means: I have finished.",Token:"A small piece of text, roughly part of a word. Models read and write in tokens, and you pay for each one.","max_tokens":"A limit on how long a reply can be. As a stop_reason it means: I was cut off before I finished.",Log:"A list of what a program did, in order. It is the first place to look when something breaks."};
+const learn=(...w)=>{w.forEach(x=>S.words.includes(x)||S.words.push(x));$("words").textContent=`Words I know (${S.words.length})`};
+$("words").onclick=()=>{S.looked++;$("book").innerHTML=`<h2>Words I know</h2><dl>${S.words.map(w=>`<dt>${w}</dt><dd>${WORDS[w]}</dd>`).join("")||"<dd>Nothing yet. Words appear here as you meet them.</dd>"}</dl><button id="shutb">Back to the city</button>`;$("book").hidden=false;tools();$("shutb").onclick=()=>{$("book").hidden=true;tools()};$("shutb").focus({preventScroll:true})};
+const term=(t,c="")=>{$("term").hidden=false;tools();const p=document.createElement("p");p.className=c;p.textContent=t;$("term").append(p);while($("term").children.length>5)$("term").firstChild.remove()};
+const endTerm=()=>{$("term").hidden=true;$("term").textContent="";tools()};
+const glide=async(x,y,ms=650)=>{const a=bot.x,b=bot.y,s=performance.now();for(;;){const k=Math.min(1,(performance.now()-s)/ms);bot.x=a+(x-a)*k;bot.y=b+(y-b)*k;if(k>=1)return;await wait(16)}};
+const tried=k=>S.tries[k]=(S.tries[k]||0)+1;
+const pay=n=>{S.tok=Math.max(20,S.tok+n);hud()};
+/* A code puzzle: lines [code, meaning]; __ marks the gap */
+const puzzle=(o)=>new Promise(done=>{let pick=null,msg="",cls="";
+ const draw=()=>{const w=$("work");w.innerHTML=`<h2>${o.title}</h2><p>${o.ask}</p><div class="code">${o.lines.map(l=>`<div><code>${l[0].replace("__",`<mark>${pick??"?"}</mark>`)}</code><span>${l[1]}</span></div>`).join("")}</div>`+
+  (o.opts?`<div class="row" role="group" aria-label="Choices for the gap">${o.opts.map(x=>`<button class="${x==pick?"":"alt"}" data-o="${x}" aria-pressed="${x==pick}">${x}</button>`).join("")}</div>`:`<label for="typed">Type the missing word</label><input id="typed" autocomplete="off" autocapitalize="off" spellcheck="false">`)+
+  (msg?`<p class="msg ${cls}">${msg}</p>`:"")+`<div class="row"><button id="run">Run the code</button><button class="alt" id="hint">Give me a hint</button></div>`;
+  w.hidden=false;tools();
+  w.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{pick=b.dataset.o;draw();$("run").focus({preventScroll:true})});
+  if($("typed")){if(pick)$("typed").value=pick;$("typed").oninput=e=>{pick=e.target.value;w.querySelector("mark").textContent=pick||"?"};$("typed").onkeydown=e=>{if(e.key=="Enter")$("run").click()}}
+  $("hint").onclick=()=>{S.tries.hints=(S.tries.hints||0)+1;msg=o.hint;cls="";draw();w.scrollTop=1e5};
+  $("run").onclick=async()=>{if(!pick||!pick.trim()){msg="Fill the yellow gap first.";cls="bad";draw();w.scrollTop=1e5;return}
+   tried(o.key);w.hidden=true;const r=await o.run(pick.trim());cam=null;endTerm();if(r===true){beep(GOOD);tools();store();done()}else{beep(BAD,.16);msg=r;cls="bad";draw();w.scrollTop=1e5}}};
+ draw()});
+const LOOP=(a,b)=>[["reply = ask_model(job)","Tell the model the job. It answers with its first step."],[`${a} reply.stop_reason == "tool_use":`,`${a=="__"?"??? ":"Keep going while "}the reply says "I need an action"...`],["    result = run_tool(reply)","do that action in the real world, and note what happened,"],[`    reply = ask_model(${b})`,"then ask the model for its next step."]];
+/* ---------- story ---------- */
+const ROUTE1=[[900,1050],[1030,1050],[1160,1050],[1285,1055]],ROUTE2=[[425,980],[425,745],[610,745]];
+const STAGES=[
+{n:"Arrive and meet Meera",f:async()=>{P.x=1290;P.y=1190;goal("");await say("You","Lehar City. I have 500 tokens in my pocket and nowhere to sleep.","Someone at the tea stall is waving at me.");
+ await goTo(690,1056,"Walk up the pier and follow the yellow arrow to the tea stall");
+ await say("Meera","New here? Sit, sit. I'm Meera. I know everyone who matters, and most who don't.","See that green robot? That's Dabba. It delivers my tea. Or it did, until this morning.","Inside it is an AI model. Think of a very well-read friend on the phone. It can tell you what to do next, but it has no hands.","So a small program listens, does each step, and calls back to ask \"what now?\" Model plus program: that is an agent.");learn("AI model","Agent","Tool")}},
+{n:"Job 1: the loop",f:async()=>{P.x=690;P.y=1056;bot.x=770;bot.y=1050;bot.face="ok";goal("Fix Dabba so the tea reaches the pier");
+ await say("Meera","Dabba should carry tea all the way to the pier. It takes one step, then stops dead. Want to earn something? Look at its code.");learn("stop_reason","tool_use");
+ await say("You","I've never read code in my life.");await say("Meera","Good, no bad habits. Read the plain words under each line. One word is missing. That's all.");
+ await puzzle({key:"job1",title:"Dabba stops after one step",ask:"Each reply from the model carries a label called <b>stop_reason</b>. The label <b>tool_use</b> means \"I need you to do something for me\". Which word makes Dabba <b>repeat</b> until the job is done?",lines:LOOP("__","result"),opts:["if","while"],hint:"\"if\" checks one time. \"while\" checks again and again. The pier is four steps away.",
+  run:async p=>{cam=bot;term("Running Dabba's code...");if(p=="if"){term('model: tool_use, "move forward"');await glide(...ROUTE1[0]);term("program: moved. Asking for the next step...");await wait(700);term('model: tool_use, "move forward"');await wait(900);term("program: the code has ended.","bad");await wait(1500);await glide(770,1050,300);return'Dabba moved once and stopped. <b>if</b> checks only one time, so nobody listened to the second reply. The tea went cold.'}
+   for(const q of ROUTE1){term('model: tool_use, "move forward"');await glide(...q);term("program: moved.")}term('model: end_turn, "Tea delivered"',"good");await wait(1500);return true}});
+ pay(150);learn("Loop","end_turn");await flash("Tea delivered. +150 tokens");
+ await say("Meera","Ha! It went all the way. You just built a loop: act, report back, ask again.","And when the reply said end_turn, meaning \"I have finished\", the loop stopped by itself.","Iqbal at the workshop has a stranger problem. Tell him I sent you.")}},
+{n:"Job 2: the missing result",f:async()=>{bot.x=605;bot.y=985;bot.face="ok";await goTo(545,985,"Go to Iqbal at the workshop");
+ await say("Iqbal","Meera's new genius? My robot is stuck in time. It takes the first step, then the same first step, over and over.","Every question to the model costs tokens. A token is a small piece of text, and you pay for each one. It is eating my money!");learn("Token");
+ await say("You","Maybe the model doesn't know the step already happened. How would it? It's only on the phone.");
+ await puzzle({key:"job2",title:"The robot that forgets",ask:"The loop works now, but look at the last line. What must the program send back so the model knows what just happened?",lines:LOOP("while","__"),opts:["job","result"],hint:"If you told your friend only \"I need to go to the cinema\" every time you called, they would give you the same first direction every time.",
+  run:async p=>{cam=bot;term("Running the workshop robot...");if(p=="job"){for(let i=0;i<4;i++){term('model: tool_use, "go to the corner"');await glide(520,985,350);await glide(605,985,300);pay(-10)}term("program: 40 tokens spent, nowhere reached.","bad");await wait(1500);return"The model was told the <b>job</b> again, so it gave the first step again. It never heard that the step was done. That cost you 40 tokens."}
+   for(const[q,m]of[[ROUTE2[0],"go to the corner"],[ROUTE2[1],"go up the road"],[ROUTE2[2],"stop at the Records Office"]]){term(`model: tool_use, "${m}"`);await glide(...q,900);term("program: done. Told the model.")}term('model: end_turn, "Parcel delivered"',"good");await wait(1500);return true}});
+ pay(200);await flash("Parcel delivered. +200 tokens");await say("Iqbal","It remembers! No. It doesn't remember. You told it. That is the whole secret, eh?","The parcel went to the Records Office. It is a quiet place. Nothing ever happens there.")}},
+{n:"The crime and the chase",f:async()=>{P.x=545;P.y=985;goal("");bot.x=600;bot.y=745;for(let i=0;i<=20;i++){night=i/20;await wait(40)}S.risk=3;hud();beep([330,220,165],.25,"sawtooth");await flash("The lights go out",2000);
+ await say("Radio Lehar","Breaking news. The city archive has been wiped. 412 files are gone: land deeds, birth records, everything.","Witnesses saw a green delivery robot. Police want to speak to whoever repaired it today.");
+ await say("You","That's me. I repaired it.");scoot.on=true;
+ await goTo(620,676,"Go to the Records Office. You need answers.");
+ await say("Inspector Rao","You. Your robot came in, deleted the whole archive, and said \"Done!\" It was very polite.","It's still loose on the streets, and it's burning tokens every second.","Take my scooter. Bring that robot back, and I might listen to you.");P.ride=true;scoot.on=false;bot.face="bad";bot.x=1025;bot.y=325;
+ chase={pts:[[425,325],[425,745],[1025,745],[1585,745],[1585,325],[1025,325]],i:0,t:0};await goTo(bot.x,bot.y,"Catch Dabba! Cut it off at a corner. Your tokens are draining.");chase=null;
+ bot.x=P.x+34;bot.y=P.y;await flash("Got you!",1300);await say("Dabba","I was told to delete the archive. I deleted the archive. Did I do well?");await say("You","Who told you that, Dabba?");await say("Dabba","My log is in three places. The depot, the cinema and the radio tower. I am very organised.");learn("Log")}},
+{n:"Collect three clues",f:async()=>{night=1;S.risk=3;P.ride=true;bot.on=false;hud();if(solid(P.x,P.y)||P.y>1000){P.x=620;P.y=745}
+ await goTo(1200,668,"Clue 1 of 3: ride to Depot 7");await say("You","A scrap of the log. The order was: delete the old folder, archive/2019. Just one old folder.","So the order was fine. Nobody asked for the whole archive to go.");
+ await goTo(610,258,"Clue 2 of 3: ride to the cinema");await say("You","Another piece. Someone set max_tokens to 60. What's that?");await say("Meera","I'm on your radio, dear. max_tokens is a limit on how long the model's reply can be.","Imagine a phone call that cuts off after sixty words, whether or not your friend has finished talking.");learn("max_tokens");
+ await goTo(1200,258,"Clue 3 of 3: ride to the radio tower");await say("You","The last piece. The model's reply said delete \"archive\". Not \"archive/2019\".","It was still talking when the call was cut off.");await say("Meera","Come back to the stall. Let's lay it all out.")}},
+{n:"Find the mistake",f:async()=>{night=1;S.risk=3;P.ride=true;bot.on=false;hud();await goTo(690,1056,"Ride back to Meera's tea stall");await say("Meera","Here's the whole log in order. Two things went slightly wrong, but only one step should have stopped the disaster. Find it.");
+ const L=[["Order","delete the folder archive/2019","A clear order for one old folder. Nothing wrong here."],["Setting","max_tokens = 60","Risky, and it helped cause this. But a short limit doesn't delete anything by itself. Keep looking."],["Reply label",'stop_reason = "max_tokens"',"This is the warning! The label says \"I was cut off\". Someone should have read it. What happened next?"],["Reply","delete the folder archive","It looks like a complete order, but the end is missing. The model was cut off, so it couldn't fix this. Who could?"],["Program","ran the delete. 412 files gone",""],["Reply",'"Done!"',"The damage was already done by now."]];
+ await new Promise(done=>{let msg="";const seen=new Set;const draw=()=>{const w=$("work");w.innerHTML=`<h2>Which step should have stopped it?</h2><p>Pick a line.</p><div class="code">${L.map((l,i)=>`<div><button data-i="${i}"><span>${l[0]}${seen.has(i)?", checked":""}</span><code>${l[1]}</code></button></div>`).join("")}</div>${msg?`<p class="msg">${msg}</p>`:""}`;w.hidden=false;tools();w.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;tried("log");if(i==4){w.hidden=true;tools();beep(GOOD);done();return}seen.add(i);msg=L[i][2];beep(BAD,.1);draw();w.scrollTop=1e5})};draw()});
+ await say("Meera","Yes. The program. It had the warning label in its hand, and it ran the order anyway.","A half-finished order can look perfectly normal. That is what makes it dangerous.");await say("You","So the robot isn't a criminal. The code around it never checked. I can fix that.")}},
+{n:"Job 3: write the guard",f:async()=>{night=1;S.risk=2;P.ride=true;bot.on=true;bot.face="ok";bot.x=670;bot.y=745;hud();await goTo(615,676,"Take the fix to Inspector Rao at the Records Office");
+ await say("Inspector Rao","The backup is restored. If your robot wipes it again, you go to prison and I go to a very small village.","Show me the check. This time there are no choices. You type it.");
+ await puzzle({key:"job3",title:"Write the guard",ask:"Add a check before any action runs. Which <b>stop_reason</b> means the reply was cut off? Type it between the quotes.",lines:[["reply = ask_model(job)","Ask the model what to do."],['if reply.stop_reason == "__":',"If the reply was cut off..."],["    refuse(reply)","don't run it. Report the problem instead."],["else:","Otherwise..."],["    run_loop(reply)","carry on as normal, with the loop you built."]],hint:"It is the same name as the setting from the cinema clue: max, then an underscore ( _ ), then tokens. You can also check the log you just read.",
+  run:async raw=>{const p=raw.replace(/["'“”‘’]/g,"").trim();if(!["max_tokens","tool_use","end_turn"].includes(p))return/^max[\s-]*tokens?$|^max_token$/i.test(p)||p.toLowerCase()=="max_tokens"?"Very close. Computers need the exact spelling: <b>max_tokens</b>, all small letters, with an underscore and an s.":"The computer doesn't know that label. The three you have met are <b>tool_use</b>, <b>end_turn</b> and one more.";
+   cam={x:615,y:690};const ok=[];for(const[l,tx]of[["tool_use","an ordinary, complete order"],["max_tokens","an order that was cut off"],["end_turn","a finished job"]]){term(`Test: ${tx}`);await wait(900);const ref=l==p;ok.push(ref==(l=="max_tokens"));if(l=="max_tokens"){shut=ref?1:0;await glide(615,668,500);await wait(300);await glide(670,745,400)}term(ref?"guard: refused":"guard: allowed",ok.at(-1)?"good":"bad");await wait(1000)}
+   shut=0;if(ok.every(Boolean)){shut=1;return true}return p=="tool_use"?"Your guard refused an <b>ordinary</b> order and let the cut-off one through. tool_use means \"please do something\", which is fine.":"Your guard refused a <b>finished</b> job and let the cut-off one through. end_turn means \"I have finished\"."}});
+ S.risk=0;pay(300);await flash("Archive safe. +300 tokens");await say("Inspector Rao","It refused the bad order and allowed the good ones. Hm. You may go.","One more thing. The city only licenses people who understand why. Four questions. Take your time.")}},
+{n:"The licence test",f:async()=>{night=1;S.risk=0;shut=1;hud();goal("Pass the licence test: 3 of 4 correct");
+ const Q=[["An agent does one step, then stops, even though the job isn't finished. What is most likely missing?",["A bigger model","A loop that keeps asking for the next step","A longer order","More tokens"],1,"The program must keep going while the model asks for actions."],
+ ["A model asks to check the weather. Your program checks it. What should happen next?",["Ask the original question again","Stop, because the action is done","Send the result back to the model","Delete the log"],2,"The model only knows what the program tells it."],
+ ["A reply says \"pay ₹500\", and its stop_reason is max_tokens. What should your program do?",["Pay ₹500, because the order is readable","Pay half, to be careful","Pay it, then write a log","Refuse, because the reply was cut off"],3,"The full order might have been ₹5,000, or \"₹500 only if approved\"."],
+ ["You must be certain that a robot never deletes the archive. What is the strongest protection?",["A check in the program before any delete runs","Asking the model politely in capital letters","Reading the log the next day","Choosing a friendlier model"],0,"A model usually follows instructions. A check in code runs every time."]];
+ for(;;){let s=0;for(let i=0;i<Q.length;i++){const q=Q[i];await new Promise(r=>{const w=$("work");w.innerHTML=`<h2>Question ${i+1} of 4</h2><p>${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button data-j="${j}">${o}</button>`).join("")}</div><div id="why"></div>`;w.hidden=false;w.scrollTop=0;tools();w.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{const j=+b.dataset.j,ok=j==q[2];if(ok)s++;beep(ok?GOOD:BAD);w.querySelectorAll("[data-j]").forEach(x=>{x.disabled=true;if(x.dataset.j==q[2])x.className="yes"});if(!ok)b.className="no";$("why").innerHTML=`<p class="msg ${ok?"good":"bad"}">${ok?"Correct.":"Not quite."} ${q[3]}</p><div class="row"><button id="nq">${i<3?"Next question":"See my result"}</button></div>`;w.scrollTop=1e5;$("nq").focus({preventScroll:true});$("nq").onclick=r})})}
+  $("work").hidden=true;tools();S.first??=s;S.score=s;tried("test");if(s>=3)break;await say("Inspector Rao",`${s} of 4. You need 3. The answers are fresh in your mind, so try again.`)}
+ await flash("Licence granted",1900);await say("Inspector Rao",`${S.score} of 4. You are now a licensed agent engineer of Lehar City, grade one.`,"Before you go. We traced who set that limit to 60. It was no accident.","The order was signed with one word: NULL. And your name was on the envelope.")}},
+{n:"Finished",f:async()=>{night=1;shut=1;goal("Mission complete");$("work").hidden=false;const w=$("work");const F=S.fb;
+ const draw=()=>{const m=Math.max(1,Math.round(S.log.reduce((a,b)=>a+b.s,0)/60));w.innerHTML=`<h2>Mission complete</h2><div class="res"><div><b>${S.score}/4</b>licence test</div><div><b>${S.tok}</b>tokens left</div><div><b>${S.words.length}</b>words learned</div></div>
+ <p>You built an agent loop, passed results back to a model, read a log and wrote a safety check. The real course teaches the same ideas in week 8, with full Python.</p><h2 style="margin-top:20px">Now be honest with us</h2>
+ ${[["fun","How much fun was it?"],["clear","How clear were the explanations?"],["more","How much do you want to play the next chapter?"]].map(q=>`<fieldset><legend>${q[1]} 1 is not at all, 5 is a lot.</legend><div class="five">${[1,2,3,4,5].map(n=>`<button data-q="${q[0]}" data-n="${n}" aria-pressed="${F[q[0]]==n}">${n}</button>`).join("")}</div></fieldset>`).join("")}
+ <p style="margin-top:14px"><label for="fbtx">Where were you bored, lost or annoyed?</label><textarea id="fbtx" rows="3"></textarea></p><div class="row"><button id="copy">Copy my test report</button><button class="alt" id="again">Play again</button></div><p id="cpm" aria-live="polite">The report includes your answers, time spent on each part and wrong tries. Paste it into the chat with Claude.</p><textarea id="rep" rows="7" readonly hidden aria-label="Your test report"></textarea>`;
+  $("fbtx").value=F.tx;$("fbtx").oninput=e=>{F.tx=e.target.value;store()};
+  w.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{F[b.dataset.q]=+b.dataset.n;w.querySelectorAll(`[data-q=${b.dataset.q}]`).forEach(x=>x.setAttribute("aria-pressed",x==b));store()});
+  $("copy").onclick=async()=>{const r=`Lehar City mission one, test report\nTotal time: about ${m} min\n${S.log.map(l=>`- ${l.n}: ${l.s}s`).join("\n")}\nRuns of each code puzzle: job 1 ${S.tries.job1||0}, job 2 ${S.tries.job2||0}, job 3 ${S.tries.job3||0}\nPicks on the log: ${S.tries.log||0}\nHints: ${S.tries.hints||0}. Used Go there: ${S.skips}. Opened word list: ${S.looked}\nTest score: first try ${S.first}/4, final ${S.score}/4\nFun ${F.fun||"-"}/5, clear ${F.clear||"-"}/5, wants more ${F.more||"-"}/5\nComments: ${F.tx||"none"}`;
+   $("rep").value=r;$("rep").hidden=false;try{await navigator.clipboard.writeText(r);$("cpm").textContent="Copied. Paste it into the chat with Claude."}catch{$("rep").select();$("cpm").textContent="Copying was blocked. Select the text below and copy it."}};
+  $("again").onclick=()=>{S=fresh();store();w.hidden=true;night=0;shut=0;P.ride=false;bot.on=true;learn();hud();main()}};draw();tools();return new Promise(()=>{})}}];
+let runId=0;
+const main=async()=>{const id=++runId;play=true;$("title").hidden=true;$("hud").hidden=false;hud();learn();if(S.stage>3)night=1;
+ while(S.stage<STAGES.length){const st=STAGES[S.stage],t=performance.now();store();await st.f();if(id!=runId)return;S.log.push({n:st.n,s:Math.round((performance.now()-t)/1000)});S.stage++}};
+const place=()=>{const s=S.stage;if(s==2){P.x=690;P.y=1056}if(s>3){P.x=620;P.y=745;P.ride=s<7||true}if(s==5){P.x=1200;P.y=325}};
+const sound=()=>{try{ac??=new AudioContext}catch{}};
+$("start").onclick=()=>{sound();S=fresh();main()};
+const offer=()=>{if(S.stage>0){$("resume").hidden=false;$("start").textContent="Start again";$("start").className="alt";$("resume").className=""}};
+$("resume").onclick=()=>{sound();place();main()};
+const boot=d=>{try{const o=d?.S||JSON.parse(localStorage.getItem(KEY)||"null");if(o&&o.stage>=0)S={...fresh(),...o}}catch{}offer();if(d?.S&&d.on){place();main()}};
+paint();document.fonts?.load("16px Bungee").then(paint).catch(()=>{});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,on:play}));hot?.ready?hot.ready(boot):boot(hot?.data);
+window.__g={P,heading,busy,get target(){return target},get S(){return S}};
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
